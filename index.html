@@ -82,6 +82,28 @@ input:focus{border-color:var(--a)}
 .btn.ghost{background:var(--s2);color:var(--t);margin-top:10px}
 .btn.del{background:rgba(255,107,107,.14);color:var(--bad);margin-top:10px}
 .err{color:var(--bad);font-size:14px;margin-top:10px;min-height:0}
+.fc{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.fc b{display:block;font-size:17px;font-weight:700}
+.fc span{display:block;color:var(--m);font-size:13px;margin-top:3px}
+.fc+.fc{margin-top:-0px}
+.bk{display:flex;justify-content:space-between;align-items:center;gap:12px;background:rgba(255,194,51,.12);border:1px solid #ffc23355;border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.bk span{font-size:14px}
+.bk button{color:var(--a);font-weight:700;white-space:nowrap;padding:6px 4px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:7px;margin-left:8px;vertical-align:1px}
+.tag.paid{background:rgba(74,222,128,.15);color:var(--ok)}
+.tag.part{background:rgba(255,194,51,.15);color:var(--a)}
+.tag.unp{background:rgba(255,107,107,.14);color:var(--bad)}
+.note{display:block;color:var(--m);font-size:13px;margin-top:2px;max-width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+textarea{display:block;width:100%;min-height:84px;background:var(--s2);border:1px solid var(--line);border-radius:14px;color:var(--t);padding:12px 14px;font:inherit;font-size:16px;outline:none;resize:none;-webkit-appearance:none;appearance:none}
+textarea:focus{border-color:var(--a)}
+.hole{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(0,0,0,.74);outline:2px solid var(--a);transition:all .3s;pointer-events:none}
+.tip{position:fixed;left:16px;right:16px;max-width:360px;margin:0 auto;background:var(--s2);border:1px solid var(--line);border-radius:18px;padding:16px 16px 12px;z-index:61}
+.tip b{display:block;font-size:17px;margin-bottom:4px}
+.tip p{color:var(--m);font-size:15px}
+.tbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
+.tbar span{color:var(--m);font-size:13px}
+.tbar button{font-weight:700;padding:10px 6px;color:var(--m)}
+#tNext{color:#14110a;background:var(--a);border-radius:12px;padding:10px 20px}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 86px);max-width:528px;margin:0 auto;background:#272d3b;border:1px solid var(--line);border-radius:14px;padding:13px 16px;display:flex;justify-content:space-between;gap:12px;align-items:center;transform:translateY(24px);opacity:0;pointer-events:none;transition:all .25s;z-index:40}
 .toast.on{transform:none;opacity:1;pointer-events:auto}
 .toast button{color:var(--a);font-weight:700}
@@ -98,12 +120,18 @@ input:focus{border-color:var(--a)}
     <div class="road"><i id="hFill"></i></div>
     <div class="hint" id="hLeft"></div>
   </div>
+  <div class="bk" id="bk" hidden><span id="bkMsg"></span><button id="bkBtn">Зберегти</button></div>
   <div class="debt" id="debt"><span id="dLabel"></span><b id="dVal"></b></div>
+  <div class="fc" id="fcDate" hidden><b id="fcDateT"></b><span id="fcDateS"></span></div>
+  <div class="fc" id="fcExam" hidden><b id="fcExamT"></b><span id="fcExamS"></span></div>
+  <div class="fc" id="fcPlan" hidden><b id="fcPlanT"></b><span id="fcPlanS"></span></div>
   <div class="grid">
     <div class="card"><span>Сплачено</span><b class="ok" id="cPaid">0</b></div>
     <div class="card"><span>Нараховано за проїзд</span><b id="cAcc">0</b></div>
     <div class="card"><span>До кінця курсу</span><b id="cRemain">0</b></div>
     <div class="card"><span>Вартість курсу</span><b id="cTotal">0</b></div>
+    <div class="card"><span>Годин на тиждень</span><b id="cWeek">–</b></div>
+    <div class="card"><span>Найдовша перерва</span><b id="cGap">–</b></div>
   </div>
 </section>
 
@@ -122,11 +150,17 @@ input:focus{border-color:var(--a)}
   <div class="set"><h3>Курс</h3><div class="list">
     <label for="sRate">Ціна за годину, ₴</label><input id="sRate" type="text" inputmode="decimal" autocomplete="off">
     <label for="sGoal">Годин у курсі</label><input id="sGoal" type="text" inputmode="decimal" autocomplete="off">
+    <label for="sExam">Дата іспиту (необов'язково)</label><input id="sExam" type="date">
+  </div></div>
+  <div class="set"><h3>План оплат (необов'язково)</h3><div class="list">
+    <label for="sPlanAmt">Скільки платиш за раз, ₴</label><input id="sPlanAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="Наприклад 5000">
+    <label for="sPlanDays">Як часто, раз на скільки днів</label><input id="sPlanDays" type="text" inputmode="numeric" autocomplete="off" placeholder="Наприклад 14">
   </div></div>
   <div class="set"><h3>Резервна копія</h3><div class="list" style="padding-top:16px">
     <p class="hint">Дані зберігаються лише в цьому браузері. Раз на тиждень зберігай копію, щоб нічого не загубити і щоб перенести на інший телефон.</p>
     <button class="btn" id="exp">Зберегти копію</button>
     <button class="btn ghost" id="imp">Відновити з копії</button>
+    <button class="btn ghost" id="tourBtn">Показати підказки</button>
     <button class="btn del" id="reset">Стерти все</button>
     <input type="file" id="file" accept=".json,application/json" hidden>
   </div></div>
@@ -154,6 +188,8 @@ input:focus{border-color:var(--a)}
       <button class="chip" data-h="1">1 год</button><button class="chip" data-h="1.5">1,5 год</button><button class="chip" data-h="2">2 год</button><button class="chip" data-h="custom">Інше</button>
     </div>
     <div id="customWrap" hidden><label for="fCustom">Годин (наприклад 2,5)</label><input id="fCustom" type="text" inputmode="decimal" autocomplete="off"></div>
+    <label for="fNote">Нотатка (що відпрацьовував)</label>
+    <textarea id="fNote" maxlength="300" placeholder="Наприклад: паралельна парковка, розворот"></textarea>
   </div>
   <div id="boxPay">
     <label for="fSum">Сума, ₴</label>
@@ -165,6 +201,11 @@ input:focus{border-color:var(--a)}
   <button class="btn del" id="del" hidden>Видалити</button>
 </div>
 <div class="toast" id="toast"><span id="tMsg"></span><button id="tUndo" hidden>Скасувати</button></div>
+<div id="tour" style="position:fixed;inset:0;z-index:60" hidden>
+  <div class="hole" id="tHole"></div>
+  <div class="tip" id="tTip"><b id="tTitle"></b><p id="tText"></p>
+    <div class="tbar"><button id="tSkip">Пропустити</button><span id="tCount"></span><button id="tNext">Далі</button></div></div>
+</div>
 
 <script>
 (function(){
@@ -183,19 +224,25 @@ function fdate(s){var p=s.split('-').map(Number),d=new Date(p[0],p[1]-1,p[2]);
   var o={day:'numeric',month:'long',weekday:'short'};if(p[0]!==new Date().getFullYear())o.year='numeric';
   return d.toLocaleDateString('uk-UA',o)}
 
-var DEF={rate:1300,goal:40,lessons:[],pays:[]};
+function toD(s){var p=s.split('-').map(Number);return new Date(p[0],p[1]-1,p[2])}
+function dayDiff(a,b){return Math.round((toD(b)-toD(a))/86400000)}
+function addDays(s,n){var d=toD(s);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function plural(n,a,b,c){n=Math.abs(n)%100;var m=n%10;if(n>10&&n<20)return c;if(m>1&&m<5)return b;if(m===1)return a;return c}
+function fshort(s){var d=toD(s),o={day:'numeric',month:'long'};if(d.getFullYear()!==new Date().getFullYear())o.year='numeric';return d.toLocaleDateString('uk-UA',o)}
+var DEF={rate:1300,goal:40,lessons:[],pays:[],exam:'',planAmt:0,planDays:0,lastBackup:'',firstSeen:''};
 function normalize(o){
   if(!o||typeof o!=='object')return null;
   var r=num(o.rate),g=num(o.goal);
-  var out={rate:r>0?r:DEF.rate,goal:g>0?g:DEF.goal,lessons:[],pays:[]};
+  var out={rate:r>0?r:DEF.rate,goal:g>0?g:DEF.goal,lessons:[],pays:[],exam:isDate(o.exam)?o.exam:'',planAmt:num(o.planAmt)>0?num(o.planAmt):0,planDays:num(o.planDays)>0?Math.round(num(o.planDays)):0,lastBackup:isDate(o.lastBackup)?o.lastBackup:'',firstSeen:isDate(o.firstSeen)?o.firstSeen:''};
   (Array.isArray(o.lessons)?o.lessons:[]).forEach(function(l){
-    var h=num(l&&l.h);if(l&&isDate(l.d)&&h>0){var x={id:String(l.id||uid()).replace(/[^\w-]/g,''),d:l.d,h:h};if(num(l.r)>0)x.r=num(l.r);out.lessons.push(x)}});
+    var h=num(l&&l.h);if(l&&isDate(l.d)&&h>0){var x={id:String(l.id||uid()).replace(/[^\w-]/g,''),d:l.d,h:h};if(num(l.r)>0)x.r=num(l.r);if(typeof l.n==='string'&&l.n.trim())x.n=l.n.trim().slice(0,300);out.lessons.push(x)}});
   (Array.isArray(o.pays)?o.pays:[]).forEach(function(p){
     var s=num(p&&p.s);if(p&&isDate(p.d)&&s>0)out.pays.push({id:String(p.id||uid()).replace(/[^\w-]/g,''),d:p.d,s:s})});
   return out}
 var S;
 try{S=normalize(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=null}
 if(!S)S=normalize(DEF);
+if(!S.firstSeen){S.firstSeen=today()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Не вдалося зберегти: браузер блокує сховище')}}
 
 function calc(){
@@ -205,11 +252,32 @@ function calc(){
   var left=Math.max(0,S.goal-hours),total=acc+left*S.rate;
   return{hours:hours,acc:acc,paid:paid,left:left,total:total,debt:acc-paid,remain:Math.max(0,total-paid),pct:Math.min(100,S.goal?hours/S.goal*100:0)}}
 
+function stats(c){
+  var out={week:null,gap:null,fin:null};
+  var ls=S.lessons.slice().sort(function(a,b){return a.d<b.d?-1:1});
+  if(ls.length){
+    var first=ls[0].d,t=today(),span=Math.max(7,dayDiff(first,t)+1);
+    out.week=c.hours/span*7;
+    if(ls.length>1){var g=0;for(var i=1;i<ls.length;i++){g=Math.max(g,dayDiff(ls[i-1].d,ls[i].d))}out.gap=g}
+    if(c.left>0&&ls.length>=3&&out.week>0){
+      var days=Math.ceil(c.left/out.week*7);out.fin=addDays(t,days)}
+  }
+  return out}
+function payStatus(){
+  var map={},rem=calc().paid,ls=S.lessons.slice().sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
+  ls.forEach(function(l){var cost=l.h*(l.r||S.rate);
+    if(rem>=cost-0.5){map[l.id]='paid';rem-=cost}
+    else if(rem>0.5){map[l.id]='part';rem=0}
+    else map[l.id]='unp'});
+  return map}
 var by=function(a,b){return a.d<b.d?1:a.d>b.d?-1:0};
-function row(t,id,title,sub,right,cls){return '<button class="row" data-t="'+t+'" data-id="'+id+'"><span><b>'+title+'</b><small>'+sub+'</small></span><span class="r '+(cls||'')+'">'+right+'</span></button>'}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function row(t,id,title,sub,right,cls,tag,note){return '<button class="row" data-t="'+t+'" data-id="'+id+'"><span><b>'+title+(tag||'')+'</b><small>'+sub+'</small>'+(note?'<small class="note">'+esc(note)+'</small>':'')+'</span><span class="r '+(cls||'')+'">'+right+'</span></button>'}
+var TAGS={paid:'<span class="tag paid">оплачено</span>',part:'<span class="tag part">частково</span>',unp:'<span class="tag unp">не оплачено</span>'};
 
 function render(){
   var c=calc();
+  var st=stats(c),ps=payStatus();
   $('#hSub').textContent='Тариф '+money(S.rate)+' за годину';
   $('#hDone').textContent=hh(c.hours);
   $('#hGoal').textContent='з '+hh(S.goal)+' год';
@@ -224,12 +292,36 @@ function render(){
   $('#cAcc').textContent=money(c.acc);
   $('#cRemain').textContent=money(c.remain);
   $('#cTotal').textContent=money(c.total);
+  $('#cWeek').textContent=st.week===null?'–':hh(st.week)+' год';
+  $('#cGap').textContent=st.gap===null?'–':st.gap+' '+plural(st.gap,'день','дні','днів');
+  var fd=$('#fcDate');
+  if(c.left<=0&&S.lessons.length){fd.hidden=false;$('#fcDateT').textContent='Всі години проїжджено';$('#fcDateS').textContent='Залишилось закрити оплати та здати іспит'}
+  else if(st.fin){fd.hidden=false;$('#fcDateT').textContent='Курс завершиш до '+fshort(st.fin);$('#fcDateS').textContent='За твоїм темпом: '+hh(st.week)+' год на тиждень'}
+  else{fd.hidden=false;$('#fcDateT').textContent='Прогноз завершення';$('#fcDateS').textContent='З\'явиться після трьох занять'}
+  var fe=$('#fcExam');
+  if(S.exam){var dd=dayDiff(today(),S.exam);fe.hidden=false;
+    if(dd>0){$('#fcExamT').textContent='До іспиту '+dd+' '+plural(dd,'день','дні','днів');$('#fcExamS').textContent=fshort(S.exam)+(st.fin&&st.fin>S.exam?' · за поточним темпом курс не завершиться до іспиту':'')}
+    else if(dd===0){$('#fcExamT').textContent='Іспит сьогодні';$('#fcExamS').textContent='Успіхів!'}
+    else{$('#fcExamT').textContent='Дата іспиту минула';$('#fcExamS').textContent=fshort(S.exam)+' · зміни дату в розділі Дані'}}
+  else fe.hidden=true;
+  var fp=$('#fcPlan');
+  if(S.planAmt>0&&S.planDays>0&&c.remain>0){
+    var n=Math.ceil(c.remain/S.planAmt),end=addDays(today(),(n-1)*S.planDays);
+    fp.hidden=false;$('#fcPlanT').textContent='Виплатиш усе до '+fshort(end);
+    $('#fcPlanS').textContent=n+' '+plural(n,'платіж','платежі','платежів')+' по '+money(S.planAmt)+' раз на '+S.planDays+' '+plural(S.planDays,'день','дні','днів')}
+  else fp.hidden=true;
+  var bk=$('#bk'),need=S.lessons.length+S.pays.length>0&&(!S.lastBackup||dayDiff(S.lastBackup,today())>=7);
+  bk.hidden=!need;
+  if(need)$('#bkMsg').textContent=S.lastBackup?'Копію не зберігав '+dayDiff(S.lastBackup,today())+' '+plural(dayDiff(S.lastBackup,today()),'день','дні','днів'):'Збережи копію даних, щоб не втратити';
   $('#lSum').textContent=S.lessons.length?S.lessons.length+' зан. · '+hh(c.hours)+' год':'';
   $('#pSum').textContent=S.pays.length?money(c.paid):'';
-  $('#lList').innerHTML=S.lessons.length?S.lessons.slice().sort(by).map(function(l){return row('lesson',l.id,fdate(l.d),hh(l.h)+' год',money(l.h*(l.r||S.rate)))}).join(''):'<div class="empty"><b>Занять ще немає</b>Натисни +, щоб додати перше</div>';
+  $('#lList').innerHTML=S.lessons.length?S.lessons.slice().sort(by).map(function(l){return row('lesson',l.id,fdate(l.d),hh(l.h)+' год',money(l.h*(l.r||S.rate)),'',TAGS[ps[l.id]],l.n)}).join(''):'<div class="empty"><b>Занять ще немає</b>Натисни +, щоб додати перше</div>';
   $('#pList').innerHTML=S.pays.length?S.pays.slice().sort(by).map(function(p){return row('pay',p.id,fdate(p.d),'Оплата','+ '+money(p.s),'ok')}).join(''):'<div class="empty"><b>Оплат ще немає</b>Натисни +, щоб додати оплату</div>';
   if(document.activeElement!==$('#sRate'))$('#sRate').value=String(S.rate).replace('.',',');
-  if(document.activeElement!==$('#sGoal'))$('#sGoal').value=String(S.goal).replace('.',',')}
+  if(document.activeElement!==$('#sGoal'))$('#sGoal').value=String(S.goal).replace('.',',');
+  if(document.activeElement!==$('#sExam'))$('#sExam').value=S.exam||'';
+  if(document.activeElement!==$('#sPlanAmt'))$('#sPlanAmt').value=S.planAmt?String(S.planAmt).replace('.',','):'';
+  if(document.activeElement!==$('#sPlanDays'))$('#sPlanDays').value=S.planDays?String(S.planDays):''}
 
 /* tabs */
 var tab='home';
@@ -262,11 +354,11 @@ function openSheet(t,id){
   editId=id||null;$('#err').textContent='';setType(t);
   $('#seg').hidden=!!editId;$('#del').hidden=!editId;
   $('#sTitle').textContent=editId?(t==='lesson'?'Заняття':'Оплата'):'Додати';
-  $('#fDate').value=today();$('#fSum').value='';$('#fCustom').value='';setDur('1');sumChips();
+  $('#fDate').value=today();$('#fSum').value='';$('#fCustom').value='';$('#fNote').value='';setDur('1');sumChips();
   if(editId){
     var it=(t==='lesson'?S.lessons:S.pays).filter(function(x){return x.id===editId})[0];
     if(!it)return;$('#fDate').value=it.d;
-    if(t==='lesson'){var k=String(it.h);if(['1','1.5','2'].indexOf(k)>-1)setDur(k);else{setDur('custom');$('#fCustom').value=k.replace('.',',')}}
+    if(t==='lesson'){$('#fNote').value=it.n||'';var k=String(it.h);if(['1','1.5','2'].indexOf(k)>-1)setDur(k);else{setDur('custom');$('#fCustom').value=k.replace('.',',')}}
     else $('#fSum').value=String(it.s).replace('.',',')}
   $('#bd').classList.add('on');$('#sheet').classList.add('on');document.body.classList.add('lock')}
 function closeSheet(){$('#bd').classList.remove('on');$('#sheet').classList.remove('on');document.body.classList.remove('lock');if(document.activeElement)document.activeElement.blur()}
@@ -282,8 +374,9 @@ function submit(){
   if(type==='lesson'){
     var h=num(dur==='custom'?$('#fCustom').value:dur);
     if(!(h>=0.25&&h<=12))return err('Тривалість: від 0,25 до 12 год');
-    if(editId){var l=S.lessons.filter(function(x){return x.id===editId})[0];if(l){l.d=date;l.h=h}}
-    else S.lessons.push({id:uid(),d:date,h:h,r:S.rate});
+    var note=$('#fNote').value.trim().slice(0,300);
+    if(editId){var l=S.lessons.filter(function(x){return x.id===editId})[0];if(l){l.d=date;l.h=h;if(note)l.n=note;else delete l.n}}
+    else{var nl={id:uid(),d:date,h:h,r:S.rate};if(note)nl.n=note;S.lessons.push(nl)}
     toast(editId?'Заняття оновлено':'Заняття додано')}
   else{
     var s=num($('#fSum').value);
@@ -304,10 +397,21 @@ $('#del').onclick=function(){
 function bindSetting(id,key){
   $(id).onchange=function(){var v=num(this.value);if(v>0&&v<=1000000){S[key]=v;save()}else toast('Вкажи число більше нуля');render()}}
 bindSetting('#sRate','rate');bindSetting('#sGoal','goal');
-$('#exp').onclick=function(){
+$('#sExam').onchange=function(){S.exam=isDate(this.value)?this.value:'';save();render()};
+function bindPlan(id,key,max){
+  $(id).onchange=function(){var v=num(this.value);
+    if(this.value.trim()===''){S[key]=0}
+    else if(v>0&&v<=max){S[key]=key==='planDays'?Math.round(v):v}
+    else toast('Вкажи число більше нуля');
+    save();render()}}
+bindPlan('#sPlanAmt','planAmt',10000000);bindPlan('#sPlanDays','planDays',365);
+function doExport(){
+  S.lastBackup=today();save();render();
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));
   a.download='driving-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();
-  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);toast('Копію збережено')};
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);toast('Копію збережено')}
+$('#exp').onclick=doExport;
+$('#bkBtn').onclick=doExport;
 $('#imp').onclick=function(){$('#file').click()};
 $('#file').onchange=function(e){
   var f=e.target.files[0];if(!f)return;var r=new FileReader();
@@ -317,7 +421,40 @@ $('#file').onchange=function(e){
   r.readAsText(f);e.target.value=''};
 $('#reset').onclick=function(){if(confirm('Стерти всі заняття та оплати? Це не можна скасувати.')){S=normalize(DEF);save();render();toast('Все стерто')}};
 
+/* tour */
+var TKEY='driving-tour-v1',ti=0;
+var TSTEPS=[
+ {tab:'home',sel:'#fcDate',t:'Прогноз завершення',x:'Після трьох занять тут з\'явиться дата, коли ти закінчиш курс за своїм темпом.'},
+ {tab:'home',sel:'#cWeek',t:'Темп і перерви',x:'Скільки годин на тиждень ти їздиш і яка була найдовша перерва між заняттями.'},
+ {tab:'lessons',sel:'#lList .row',t:'Позначки оплати',x:'Біля кожного заняття видно, чи воно вже оплачене. Торкнись заняття, щоб змінити або видалити його.'},
+ {tab:'lessons',sel:'#fab',t:'Нотатки до занять',x:'Додаючи заняття, можеш записати, що відпрацьовував. Нотатка буде видна в списку.'},
+ {tab:'data',sel:'#sExam',t:'Дата іспиту',x:'Вкажи її, і на головній з\'явиться відлік днів до іспиту.'},
+ {tab:'data',sel:'#sPlanAmt',t:'План оплат',x:'Вкажи суму і як часто платиш, а сайт порахує, коли виплатиш усе.'},
+ {tab:'data',sel:'#exp',t:'Резервна копія',x:'Зберігай копію раз на тиждень. Якщо забудеш, на головній з\'явиться нагадування.'}];
+function tourSeen(){try{return localStorage.getItem(TKEY)}catch(e){return '1'}}
+function tourPlace(el){
+  var r=el.getBoundingClientRect(),H=$('#tHole'),T=$('#tTip'),vh=window.innerHeight;
+  H.style.left=(r.left-6)+'px';H.style.top=(r.top-6)+'px';H.style.width=(r.width+12)+'px';H.style.height=(r.height+12)+'px';
+  var th=T.offsetHeight,top=r.bottom+18;
+  if(top+th>vh-16)top=r.top-th-18;
+  T.style.top=Math.max(12,top)+'px'}
+function tourShow(){
+  var s=TSTEPS[ti];showTab(s.tab);
+  var el=$(s.sel)||(s.sel==='#lList .row'?$('#lList'):null);
+  if(!el){ti++;if(ti>=TSTEPS.length)tourEnd();else tourShow();return}
+  el.scrollIntoView({block:'center'});
+  $('#tTitle').textContent=s.t;$('#tText').textContent=s.x;
+  $('#tCount').textContent=(ti+1)+' з '+TSTEPS.length;
+  $('#tNext').textContent=ti===TSTEPS.length-1?'Готово':'Далі';
+  setTimeout(function(){tourPlace(el)},90)}
+function tourStart(){ti=0;$('#tour').hidden=false;tourShow()}
+function tourEnd(){$('#tour').hidden=true;try{localStorage.setItem(TKEY,'1')}catch(e){}showTab('home')}
+$('#tNext').onclick=function(){ti++;if(ti>=TSTEPS.length)tourEnd();else tourShow()};
+$('#tSkip').onclick=tourEnd;
+$('#tourBtn').onclick=function(){tourStart()};
+$('#tour').addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});
 render();showTab('home');
+if(!tourSeen())setTimeout(tourStart,700);
 })();
 </script>
 </body>
