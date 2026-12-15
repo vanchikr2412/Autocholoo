@@ -2,173 +2,323 @@
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0b0d12">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1014">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Водіння">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e1014'/%3E%3Cpath d='M8 50h48M32 14v8m0 8v8' stroke='%23ffc233' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 <title>Облік водіння</title>
 <style>
-:root{--bg:#0b0d12;--card:#151923;--card2:#1c2230;--line:#262d3d;--text:#e8ecf5;--muted:#8b94a8;--accent:#7c5cff;--accent2:#22d3ee;--ok:#34d399;--warn:#fbbf24;--bad:#f87171}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:radial-gradient(1200px 600px at 80% -10%,#1b1f36 0,transparent 60%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding:20px 16px 60px}
-.wrap{max-width:760px;margin:0 auto}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
-h1{font-size:24px;font-weight:700}
-h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.sub{color:var(--muted);font-size:13px;margin-top:2px}
-.icon-btn{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:10px 12px;cursor:pointer;font-size:14px}
-.hero{background:linear-gradient(135deg,#2a1f66,#12303a);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:14px}
-.hero .row{display:flex;justify-content:space-between;font-size:13px;color:#c5cbe0;margin-bottom:10px}
-.bar{height:12px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width .6s}
-.big{font-size:34px;font-weight:800;margin-bottom:12px}
-.big small{font-size:16px;font-weight:500;color:#c5cbe0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
-.stat b{display:block;font-size:20px;margin-top:4px}
-.stat span{color:var(--muted);font-size:12px}
-.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
-section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:16px}
-h2{font-size:16px;margin-bottom:12px}
-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-form .full{grid-column:1/-1}
-label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
-input,select{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px;font-size:15px;outline:none}
-input:focus,select:focus{border-color:var(--accent)}
-.btn{background:linear-gradient(90deg,var(--accent),#5b8cff);border:0;color:#fff;border-radius:12px;padding:12px;font-size:15px;font-weight:600;cursor:pointer}
-.btn.alt{background:linear-gradient(90deg,#10b981,var(--accent2))}
-.item{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
-.item:first-child{border-top:0}
-.item small{color:var(--muted);display:block;font-size:12px}
-.del{background:none;border:0;color:var(--bad);font-size:18px;cursor:pointer;padding:4px 8px}
-.empty{color:var(--muted);font-size:14px;text-align:center;padding:10px}
-.tools{display:flex;gap:10px;flex-wrap:wrap}
-.tools .icon-btn{flex:1}
-.rate{display:flex;gap:8px;align-items:center}
-.rate input{width:110px}
+:root{--bg:#0e1014;--s1:#171a21;--s2:#1f232d;--line:#2a2f3c;--t:#f1f3f8;--m:#8d95a8;--a:#ffc233;--ok:#4ade80;--bad:#ff6b6b;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--t);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;min-height:100vh;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 100px)}
+body.lock{overflow:hidden}
+main{max-width:560px;margin:0 auto}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;text-align:left}
+[hidden]{display:none!important}
+h1{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--m);font-size:14px;margin:2px 0 18px}
+.hero{background:var(--s1);border:1px solid var(--line);border-radius:24px;padding:20px;margin-bottom:12px}
+.hero .top{display:flex;align-items:baseline;justify-content:space-between}
+.hero .big{font-size:52px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.hero .big small{font-size:18px;font-weight:600;color:var(--m);margin-left:6px;letter-spacing:0}
+.hero .pct{font-size:18px;font-weight:700;color:var(--a)}
+.road{position:relative;height:18px;border-radius:9px;background:#0a0b0e;margin:18px 0 10px;overflow:hidden;border:1px solid var(--line)}
+.road::before{content:"";position:absolute;left:8px;right:8px;top:50%;height:2px;margin-top:-1px;background:repeating-linear-gradient(90deg,#4a5062 0 10px,transparent 10px 20px)}
+.road i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--a);border-radius:9px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.road i::after{content:"";position:absolute;left:8px;right:6px;top:50%;height:2px;margin-top:-1px;background:repeating-linear-gradient(90deg,#0e1014 0 10px,transparent 10px 20px)}
+.hint{color:var(--m);font-size:14px}
+.debt{display:flex;justify-content:space-between;align-items:center;border-radius:20px;padding:16px 18px;margin-bottom:12px;background:var(--s1);border:1px solid var(--line)}
+.debt span{color:var(--m);font-size:14px}
+.debt b{font-size:24px;font-weight:800}
+.debt.owe{border-color:#ff6b6b55;background:#ff6b6b12}
+.debt.owe b{color:var(--bad)}
+.debt.clear b,.debt.over b{color:var(--ok)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.card span{display:block;color:var(--m);font-size:13px}
+.card b{display:block;font-size:21px;font-weight:700;margin-top:4px}
+.ok{color:var(--ok)}
+.head{display:flex;justify-content:space-between;align-items:baseline;margin:6px 2px 12px}
+.head h2{font-size:24px;font-weight:800;letter-spacing:-.01em}
+.head span{color:var(--m);font-size:14px}
+.list{background:var(--s1);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.row{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;min-height:62px}
+.row+.row{border-top:1px solid var(--line)}
+.row:active{background:var(--s2)}
+.row b{display:block;font-weight:600}
+.row small{display:block;color:var(--m);font-size:13px;margin-top:1px}
+.row .r{font-weight:700;white-space:nowrap}
+.empty{padding:34px 20px;text-align:center;color:var(--m)}
+.empty b{display:block;color:var(--t);font-size:17px;margin-bottom:4px}
+.set{margin-bottom:18px}
+.set h3{font-size:14px;color:var(--m);font-weight:600;margin:0 4px 8px}
+.set .list{padding:4px 16px 16px}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(14,16,20,.92);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px);z-index:20}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--m);min-height:50px;justify-content:center}
+.tabs button.on{color:var(--a)}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fab{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 80px);width:60px;height:60px;border-radius:50%;background:var(--a);color:#14110a;font-size:34px;line-height:1;text-align:center;box-shadow:0 8px 24px rgba(255,194,51,.35);z-index:21}
+.fab:active{transform:scale(.94)}
+.bd{position:fixed;inset:0;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}
+.bd.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--s1);border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;padding:10px 18px calc(env(safe-area-inset-bottom) + 18px);transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);z-index:31;max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain}
+.sheet.on{transform:none}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 14px}
+.sheet h3{font-size:20px;margin-bottom:12px}
+.seg{display:flex;background:var(--s2);border-radius:13px;padding:3px;margin-bottom:6px}
+.seg button{flex:1;padding:11px;border-radius:10px;font-weight:600;color:var(--m);text-align:center}
+.seg button.on{background:var(--a);color:#14110a}
+label{display:block;font-size:13px;color:var(--m);margin:14px 0 6px}
+input{display:block;width:100%;min-height:52px;background:var(--s2);border:1px solid var(--line);border-radius:14px;color:var(--t);padding:0 14px;font:inherit;font-size:16px;outline:none;-webkit-appearance:none;appearance:none}
+input:focus{border-color:var(--a)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:12px 16px;border-radius:14px;background:var(--s2);border:1px solid var(--line);font-weight:600;text-align:center}
+.chip.on{background:rgba(255,194,51,.15);border-color:var(--a);color:var(--a)}
+.btn{width:100%;min-height:54px;border-radius:16px;font-weight:700;background:var(--a);color:#14110a;margin-top:18px;text-align:center}
+.btn.ghost{background:var(--s2);color:var(--t);margin-top:10px}
+.btn.del{background:rgba(255,107,107,.14);color:var(--bad);margin-top:10px}
+.err{color:var(--bad);font-size:14px;margin-top:10px;min-height:0}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 86px);max-width:528px;margin:0 auto;background:#272d3b;border:1px solid var(--line);border-radius:14px;padding:13px 16px;display:flex;justify-content:space-between;gap:12px;align-items:center;transform:translateY(24px);opacity:0;pointer-events:none;transition:all .25s;z-index:40}
+.toast.on{transform:none;opacity:1;pointer-events:auto}
+.toast button{color:var(--a);font-weight:700}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header>
-<div><h1>🚗 <span>Облік водіння</span></h1><div class="sub">Практика, оплати, залишок</div></div>
-<div class="rate"><input id="rate" type="number" min="0" title="Ціна за годину, грн"></div>
-</header>
-
-<div class="hero">
-<div class="row"><span>Прогрес курсу</span><span id="pct">0%</span></div>
-<div class="big"><span id="done">0</span> <small>/ <span id="goal">40</span> год</small></div>
-<div class="bar"><i id="fill"></i></div>
-</div>
-
-<div class="grid">
-<div class="stat"><span>Залишилось годин</span><b id="left">0</b></div>
-<div class="stat"><span>Вартість усього курсу</span><b id="total">0</b></div>
-<div class="stat"><span>Нараховано за проїзд</span><b id="accrued">0</b></div>
-<div class="stat"><span>Сплачено</span><b id="paid" class="ok">0</b></div>
-<div class="stat"><span>Борг зараз (проїхано, не сплачено)</span><b id="debt">0</b></div>
-<div class="stat"><span>Ще заплатити до кінця курсу</span><b id="remain">0</b></div>
-</div>
-
-<section>
-<h2>➕ Нове заняття</h2>
-<form id="fLesson">
-<div><label>Дата</label><input type="date" id="lDate" required></div>
-<div><label>Тривалість</label>
-<select id="lDur"><option value="1">1 година</option><option value="2">2 години</option><option value="custom">Інше…</option></select></div>
-<div class="full" id="customWrap" style="display:none"><label>Годин (наприклад 1.5)</label><input type="number" id="lCustom" step="0.25" min="0.25"></div>
-<button class="btn full">Додати заняття</button>
-</form>
-<div id="lessons"></div>
+<main>
+<section id="v-home" class="view">
+  <h1>Облік водіння</h1>
+  <p class="sub" id="hSub"></p>
+  <div class="hero">
+    <div class="top"><div class="big"><span id="hDone">0</span><small id="hGoal">з 40 год</small></div><div class="pct" id="hPct">0%</div></div>
+    <div class="road"><i id="hFill"></i></div>
+    <div class="hint" id="hLeft"></div>
+  </div>
+  <div class="debt" id="debt"><span id="dLabel"></span><b id="dVal"></b></div>
+  <div class="grid">
+    <div class="card"><span>Сплачено</span><b class="ok" id="cPaid">0</b></div>
+    <div class="card"><span>Нараховано за проїзд</span><b id="cAcc">0</b></div>
+    <div class="card"><span>До кінця курсу</span><b id="cRemain">0</b></div>
+    <div class="card"><span>Вартість курсу</span><b id="cTotal">0</b></div>
+  </div>
 </section>
 
-<section>
-<h2>💳 Оплати</h2>
-<form id="fPay">
-<div><label>Дата</label><input type="date" id="pDate" required></div>
-<div><label>Сума, грн</label><input type="number" id="pSum" min="1" required></div>
-<button class="btn alt full">Додати оплату</button>
-</form>
-<div id="pays"></div>
+<section id="v-lessons" class="view" hidden>
+  <div class="head"><h2>Заняття</h2><span id="lSum"></span></div>
+  <div class="list" id="lList"></div>
 </section>
 
-<section>
-<h2>⚙️ Дані</h2>
-<div class="tools">
-<button class="icon-btn" id="exp">Експорт</button>
-<button class="icon-btn" id="imp">Імпорт</button>
-<button class="icon-btn" id="goalBtn">Змінити ціль годин</button>
-</div>
-<input type="file" id="file" accept=".json" style="display:none">
+<section id="v-pays" class="view" hidden>
+  <div class="head"><h2>Оплати</h2><span id="pSum"></span></div>
+  <div class="list" id="pList"></div>
 </section>
+
+<section id="v-data" class="view" hidden>
+  <div class="head"><h2>Дані</h2></div>
+  <div class="set"><h3>Курс</h3><div class="list">
+    <label for="sRate">Ціна за годину, ₴</label><input id="sRate" type="text" inputmode="decimal" autocomplete="off">
+    <label for="sGoal">Годин у курсі</label><input id="sGoal" type="text" inputmode="decimal" autocomplete="off">
+  </div></div>
+  <div class="set"><h3>Резервна копія</h3><div class="list" style="padding-top:16px">
+    <p class="hint">Дані зберігаються лише в цьому браузері. Раз на тиждень зберігай копію, щоб нічого не загубити і щоб перенести на інший телефон.</p>
+    <button class="btn" id="exp">Зберегти копію</button>
+    <button class="btn ghost" id="imp">Відновити з копії</button>
+    <button class="btn del" id="reset">Стерти все</button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+  </div></div>
+</section>
+</main>
+
+<button class="fab" id="fab" aria-label="Додати">+</button>
+<nav class="tabs">
+  <button data-tab="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Огляд</button>
+  <button data-tab="lessons"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Заняття</button>
+  <button data-tab="pays"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>Оплати</button>
+  <button data-tab="data"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>Дані</button>
+</nav>
+
+<div class="bd" id="bd"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <h3 id="sTitle"></h3>
+  <div class="seg" id="seg"><button data-type="lesson">Заняття</button><button data-type="pay">Оплата</button></div>
+  <label for="fDate">Дата</label>
+  <input id="fDate" type="date">
+  <div id="boxLesson">
+    <label>Тривалість</label>
+    <div class="chips" id="durChips">
+      <button class="chip" data-h="1">1 год</button><button class="chip" data-h="1.5">1,5 год</button><button class="chip" data-h="2">2 год</button><button class="chip" data-h="custom">Інше</button>
+    </div>
+    <div id="customWrap" hidden><label for="fCustom">Годин (наприклад 2,5)</label><input id="fCustom" type="text" inputmode="decimal" autocomplete="off"></div>
+  </div>
+  <div id="boxPay">
+    <label for="fSum">Сума, ₴</label>
+    <input id="fSum" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+    <div class="chips" id="sumChips" style="margin-top:10px"></div>
+  </div>
+  <div class="err" id="err"></div>
+  <button class="btn" id="save">Зберегти</button>
+  <button class="btn del" id="del" hidden>Видалити</button>
 </div>
+<div class="toast" id="toast"><span id="tMsg"></span><button id="tUndo" hidden>Скасувати</button></div>
 
 <script>
-const KEY='driving-tracker-v1';
-let S=JSON.parse(localStorage.getItem(KEY)||'null')||{rate:1300,goal:40,lessons:[],pays:[]};
-const $=id=>document.getElementById(id);
-const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
-const fmt=n=>Math.round(n).toLocaleString('uk-UA')+' грн';
-const fh=n=>(Math.round(n*100)/100).toString().replace('.',',');
-const fd=d=>new Date(d).toLocaleDateString('uk-UA',{day:'numeric',month:'long',year:'numeric'});
-const today=()=>new Date().toISOString().slice(0,10);
+(function(){
+'use strict';
+var KEY='driving-tracker-v1';
+var $=function(s){return document.querySelector(s)};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var pad=function(n){return String(n).padStart(2,'0')};
+var today=function(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)};
+var num=function(v){return parseFloat(String(v).replace(/\s/g,'').replace(',','.'))};
+var money=function(n){return Math.round(n).toLocaleString('uk-UA')+' ₴'};
+var hh=function(n){return (Math.round(n*100)/100).toString().replace('.',',')};
+var isDate=function(s){return /^\d{4}-\d{2}-\d{2}$/.test(s)};
+function fdate(s){var p=s.split('-').map(Number),d=new Date(p[0],p[1]-1,p[2]);
+  var o={day:'numeric',month:'long',weekday:'short'};if(p[0]!==new Date().getFullYear())o.year='numeric';
+  return d.toLocaleDateString('uk-UA',o)}
+
+var DEF={rate:1300,goal:40,lessons:[],pays:[]};
+function normalize(o){
+  if(!o||typeof o!=='object')return null;
+  var r=num(o.rate),g=num(o.goal);
+  var out={rate:r>0?r:DEF.rate,goal:g>0?g:DEF.goal,lessons:[],pays:[]};
+  (Array.isArray(o.lessons)?o.lessons:[]).forEach(function(l){
+    var h=num(l&&l.h);if(l&&isDate(l.d)&&h>0){var x={id:String(l.id||uid()).replace(/[^\w-]/g,''),d:l.d,h:h};if(num(l.r)>0)x.r=num(l.r);out.lessons.push(x)}});
+  (Array.isArray(o.pays)?o.pays:[]).forEach(function(p){
+    var s=num(p&&p.s);if(p&&isDate(p.d)&&s>0)out.pays.push({id:String(p.id||uid()).replace(/[^\w-]/g,''),d:p.d,s:s})});
+  return out}
+var S;
+try{S=normalize(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=null}
+if(!S)S=normalize(DEF);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Не вдалося зберегти: браузер блокує сховище')}}
+
+function calc(){
+  var hours=0,acc=0,paid=0;
+  S.lessons.forEach(function(l){hours+=l.h;acc+=l.h*(l.r||S.rate)});
+  S.pays.forEach(function(p){paid+=p.s});
+  var left=Math.max(0,S.goal-hours),total=acc+left*S.rate;
+  return{hours:hours,acc:acc,paid:paid,left:left,total:total,debt:acc-paid,remain:Math.max(0,total-paid),pct:Math.min(100,S.goal?hours/S.goal*100:0)}}
+
+var by=function(a,b){return a.d<b.d?1:a.d>b.d?-1:0};
+function row(t,id,title,sub,right,cls){return '<button class="row" data-t="'+t+'" data-id="'+id+'"><span><b>'+title+'</b><small>'+sub+'</small></span><span class="r '+(cls||'')+'">'+right+'</span></button>'}
 
 function render(){
-  const hours=S.lessons.reduce((a,l)=>a+l.h,0);
-  const paid=S.pays.reduce((a,p)=>a+p.s,0);
-  const accrued=hours*S.rate;
-  const total=S.goal*S.rate;
-  const debt=accrued-paid;
-  const pct=Math.min(100,hours/S.goal*100);
-  $('rate').value=S.rate;
-  $('done').textContent=fh(hours);
-  $('goal').textContent=S.goal;
-  $('pct').textContent=Math.round(pct)+'%';
-  $('fill').style.width=pct+'%';
-  $('left').textContent=fh(Math.max(0,S.goal-hours))+' год';
-  $('total').textContent=fmt(total);
-  $('accrued').textContent=fmt(accrued);
-  $('paid').textContent=fmt(paid);
-  const d=$('debt');
-  d.textContent=debt>0?fmt(debt):(debt<0?'Передоплата '+fmt(-debt):'0 грн');
-  d.className=debt>0?'bad':'ok';
-  $('remain').textContent=fmt(Math.max(0,total-paid));
+  var c=calc();
+  $('#hSub').textContent='Тариф '+money(S.rate)+' за годину';
+  $('#hDone').textContent=hh(c.hours);
+  $('#hGoal').textContent='з '+hh(S.goal)+' год';
+  $('#hPct').textContent=Math.round(c.pct)+'%';
+  $('#hFill').style.width=c.pct+'%';
+  $('#hLeft').textContent=c.left>0?'Залишилось '+hh(c.left)+' год, це ще '+Math.ceil(c.left/2)+' зан. по 2 год':'Курс проїжджено повністю';
+  var d=$('#debt'),r=Math.round(c.debt);
+  d.className='debt '+(r>0?'owe':r<0?'over':'clear');
+  $('#dLabel').textContent=r>0?'Борг за проїзд':r<0?'Передоплата':'Розрахунок закрито';
+  $('#dVal').textContent=r===0?'0 ₴':money(Math.abs(r));
+  $('#cPaid').textContent=money(c.paid);
+  $('#cAcc').textContent=money(c.acc);
+  $('#cRemain').textContent=money(c.remain);
+  $('#cTotal').textContent=money(c.total);
+  $('#lSum').textContent=S.lessons.length?S.lessons.length+' зан. · '+hh(c.hours)+' год':'';
+  $('#pSum').textContent=S.pays.length?money(c.paid):'';
+  $('#lList').innerHTML=S.lessons.length?S.lessons.slice().sort(by).map(function(l){return row('lesson',l.id,fdate(l.d),hh(l.h)+' год',money(l.h*(l.r||S.rate)))}).join(''):'<div class="empty"><b>Занять ще немає</b>Натисни +, щоб додати перше</div>';
+  $('#pList').innerHTML=S.pays.length?S.pays.slice().sort(by).map(function(p){return row('pay',p.id,fdate(p.d),'Оплата','+ '+money(p.s),'ok')}).join(''):'<div class="empty"><b>Оплат ще немає</b>Натисни +, щоб додати оплату</div>';
+  if(document.activeElement!==$('#sRate'))$('#sRate').value=String(S.rate).replace('.',',');
+  if(document.activeElement!==$('#sGoal'))$('#sGoal').value=String(S.goal).replace('.',',')}
 
-  $('lessons').innerHTML=S.lessons.length?[...S.lessons].sort((a,b)=>b.d.localeCompare(a.d)).map(l=>`<div class="item"><div>${fd(l.d)}<small>${fh(l.h)} год · ${fmt(l.h*S.rate)}</small></div><button class="del" onclick="delL('${l.id}')">✕</button></div>`).join(''):'<div class="empty">Ще немає занять</div>';
-  $('pays').innerHTML=S.pays.length?[...S.pays].sort((a,b)=>b.d.localeCompare(a.d)).map(p=>`<div class="item"><div>${fd(p.d)}<small class="ok">+ ${fmt(p.s)}</small></div><button class="del" onclick="delP('${p.id}')">✕</button></div>`).join(''):'<div class="empty">Ще немає оплат</div>';
-}
-window.delL=id=>{if(confirm('Видалити заняття?')){S.lessons=S.lessons.filter(x=>x.id!==id);save();render()}};
-window.delP=id=>{if(confirm('Видалити оплату?')){S.pays=S.pays.filter(x=>x.id!==id);save();render()}};
+/* tabs */
+var tab='home';
+function showTab(t){tab=t;
+  ['home','lessons','pays','data'].forEach(function(n){$('#v-'+n).hidden=n!==t});
+  $$('.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===t)});
+  $('#fab').hidden=t==='data';window.scrollTo(0,0)}
+$$('.tabs button').forEach(function(b){b.onclick=function(){showTab(b.dataset.tab)}});
 
-$('lDur').onchange=e=>$('customWrap').style.display=e.target.value==='custom'?'block':'none';
-$('fLesson').onsubmit=e=>{
-  e.preventDefault();
-  let h=$('lDur').value==='custom'?parseFloat($('lCustom').value):parseFloat($('lDur').value);
-  if(!h||h<=0)return;
-  S.lessons.push({id:Date.now()+'',d:$('lDate').value,h});
-  save();render();
-};
-$('fPay').onsubmit=e=>{
-  e.preventDefault();
-  const s=parseFloat($('pSum').value);
-  if(!s||s<=0)return;
-  S.pays.push({id:Date.now()+'',d:$('pDate').value,s});
-  $('pSum').value='';
-  save();render();
-};
-$('rate').onchange=e=>{S.rate=parseFloat(e.target.value)||S.rate;save();render()};
-$('goalBtn').onclick=()=>{const g=parseFloat(prompt('Скільки годин у курсі?',S.goal));if(g>0){S.goal=g;save();render()}};
-$('exp').onclick=()=>{
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));
-  a.download='driving-backup.json';a.click();
-};
-$('imp').onclick=()=>$('file').click();
-$('file').onchange=e=>{
-  const r=new FileReader();
-  r.onload=()=>{try{S=JSON.parse(r.result);save();render()}catch{alert('Невірний файл')}};
-  r.readAsText(e.target.files[0]);
-};
-$('lDate').value=$('pDate').value=today();
-render();
+/* toast */
+var tT,undoFn=null;
+function toast(msg,undo){
+  clearTimeout(tT);$('#tMsg').textContent=msg;undoFn=undo||null;$('#tUndo').hidden=!undo;
+  $('#toast').classList.add('on');tT=setTimeout(function(){$('#toast').classList.remove('on');undoFn=null},undo?6000:2500)}
+$('#tUndo').onclick=function(){if(undoFn)undoFn();undoFn=null;$('#toast').classList.remove('on')};
+
+/* sheet */
+var type='lesson',editId=null,dur='1';
+function setDur(v){dur=v;
+  $$('#durChips .chip').forEach(function(c){c.classList.toggle('on',c.dataset.h===v)});
+  $('#customWrap').hidden=v!=='custom'}
+function setType(t){type=t;
+  $$('#seg button').forEach(function(b){b.classList.toggle('on',b.dataset.type===t)});
+  $('#boxLesson').hidden=t!=='lesson';$('#boxPay').hidden=t!=='pay'}
+function sumChips(){
+  var c=calc(),h=['<button class="chip" data-s="'+S.rate+'">'+money(S.rate)+'</button>','<button class="chip" data-s="'+S.rate*2+'">'+money(S.rate*2)+'</button>'];
+  if(Math.round(c.debt)>0)h.push('<button class="chip" data-s="'+Math.round(c.debt)+'">Борг '+money(c.debt)+'</button>');
+  $('#sumChips').innerHTML=h.join('')}
+function openSheet(t,id){
+  editId=id||null;$('#err').textContent='';setType(t);
+  $('#seg').hidden=!!editId;$('#del').hidden=!editId;
+  $('#sTitle').textContent=editId?(t==='lesson'?'Заняття':'Оплата'):'Додати';
+  $('#fDate').value=today();$('#fSum').value='';$('#fCustom').value='';setDur('1');sumChips();
+  if(editId){
+    var it=(t==='lesson'?S.lessons:S.pays).filter(function(x){return x.id===editId})[0];
+    if(!it)return;$('#fDate').value=it.d;
+    if(t==='lesson'){var k=String(it.h);if(['1','1.5','2'].indexOf(k)>-1)setDur(k);else{setDur('custom');$('#fCustom').value=k.replace('.',',')}}
+    else $('#fSum').value=String(it.s).replace('.',',')}
+  $('#bd').classList.add('on');$('#sheet').classList.add('on');document.body.classList.add('lock')}
+function closeSheet(){$('#bd').classList.remove('on');$('#sheet').classList.remove('on');document.body.classList.remove('lock');if(document.activeElement)document.activeElement.blur()}
+$('#fab').onclick=function(){openSheet(tab==='pays'?'pay':'lesson')};
+$('#bd').onclick=closeSheet;
+$$('#seg button').forEach(function(b){b.onclick=function(){setType(b.dataset.type);$('#err').textContent=''}});
+$$('#durChips .chip').forEach(function(c){c.onclick=function(){setDur(c.dataset.h);if(c.dataset.h==='custom')$('#fCustom').focus()}});
+$('#sumChips').onclick=function(e){var c=e.target.closest('.chip');if(c)$('#fSum').value=c.dataset.s};
+['#lList','#pList'].forEach(function(s){$(s).onclick=function(e){var r=e.target.closest('.row');if(r)openSheet(r.dataset.t,r.dataset.id)}});
+function err(m){$('#err').textContent=m}
+function submit(){
+  var date=$('#fDate').value;if(!isDate(date))return err('Вкажи дату');
+  if(type==='lesson'){
+    var h=num(dur==='custom'?$('#fCustom').value:dur);
+    if(!(h>=0.25&&h<=12))return err('Тривалість: від 0,25 до 12 год');
+    if(editId){var l=S.lessons.filter(function(x){return x.id===editId})[0];if(l){l.d=date;l.h=h}}
+    else S.lessons.push({id:uid(),d:date,h:h,r:S.rate});
+    toast(editId?'Заняття оновлено':'Заняття додано')}
+  else{
+    var s=num($('#fSum').value);
+    if(!(s>0&&s<=10000000))return err('Вкажи суму оплати');
+    if(editId){var p=S.pays.filter(function(x){return x.id===editId})[0];if(p){p.d=date;p.s=s}}
+    else S.pays.push({id:uid(),d:date,s:s});
+    toast(editId?'Оплату оновлено':'Оплату додано')}
+  save();render();closeSheet()}
+$('#save').onclick=submit;
+$('#sheet').addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.type!=='file'){e.preventDefault();submit()}});
+$('#del').onclick=function(){
+  var key=type==='lesson'?'lessons':'pays',arr=S[key],i=-1;
+  arr.forEach(function(x,n){if(x.id===editId)i=n});if(i<0)return;
+  var item=arr.splice(i,1)[0];save();render();closeSheet();
+  toast('Видалено',function(){S[key].push(item);save();render()})};
+
+/* settings */
+function bindSetting(id,key){
+  $(id).onchange=function(){var v=num(this.value);if(v>0&&v<=1000000){S[key]=v;save()}else toast('Вкажи число більше нуля');render()}}
+bindSetting('#sRate','rate');bindSetting('#sGoal','goal');
+$('#exp').onclick=function(){
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));
+  a.download='driving-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);toast('Копію збережено')};
+$('#imp').onclick=function(){$('#file').click()};
+$('#file').onchange=function(e){
+  var f=e.target.files[0];if(!f)return;var r=new FileReader();
+  r.onload=function(){var n=null;try{n=normalize(JSON.parse(r.result))}catch(x){}
+    if(n&&confirm('Замінити поточні дані копією? Занять: '+n.lessons.length+', оплат: '+n.pays.length)){S=n;save();render();toast('Дані відновлено')}
+    else if(!n)toast('Цей файл не підходить')};
+  r.readAsText(f);e.target.value=''};
+$('#reset').onclick=function(){if(confirm('Стерти всі заняття та оплати? Це не можна скасувати.')){S=normalize(DEF);save();render();toast('Все стерто')}};
+
+render();showTab('home');
+})();
 </script>
 </body>
 </html>
