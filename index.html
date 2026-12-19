@@ -104,6 +104,12 @@ textarea:focus{border-color:var(--a)}
 .tbar span{color:var(--m);font-size:13px}
 .tbar button{font-weight:700;padding:10px 6px;color:var(--m)}
 #tNext{color:#14110a;background:var(--a);border-radius:12px;padding:10px 20px}
+.wide{grid-column:1/-1}
+.att{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--a);margin-top:2px}
+.fbox{display:flex;align-items:center;gap:10px;background:var(--s2);border:1px dashed var(--line);border-radius:14px;padding:12px 14px;min-height:52px}
+.fbox span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--m);font-size:15px}
+.fbox button{color:var(--a);font-weight:700;padding:6px 4px;white-space:nowrap}
+.fbox button.x{color:var(--bad)}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 86px);max-width:528px;margin:0 auto;background:#272d3b;border:1px solid var(--line);border-radius:14px;padding:13px 16px;display:flex;justify-content:space-between;gap:12px;align-items:center;transform:translateY(24px);opacity:0;pointer-events:none;transition:all .25s;z-index:40}
 .toast.on{transform:none;opacity:1;pointer-events:auto}
 .toast button{color:var(--a);font-weight:700}
@@ -130,6 +136,7 @@ textarea:focus{border-color:var(--a)}
     <div class="card"><span>Нараховано за проїзд</span><b id="cAcc">0</b></div>
     <div class="card"><span>До кінця курсу</span><b id="cRemain">0</b></div>
     <div class="card"><span>Вартість курсу</span><b id="cTotal">0</b></div>
+    <div class="card wide" id="cRes" hidden><span id="cResL"></span><b id="cResV"></b></div>
     <div class="card"><span>Годин на тиждень</span><b id="cWeek">–</b></div>
     <div class="card"><span>Найдовша перерва</span><b id="cGap">–</b></div>
   </div>
@@ -150,6 +157,8 @@ textarea:focus{border-color:var(--a)}
   <div class="set"><h3>Курс</h3><div class="list">
     <label for="sRate">Ціна за годину, ₴</label><input id="sRate" type="text" inputmode="decimal" autocomplete="off">
     <label for="sGoal">Годин у курсі</label><input id="sGoal" type="text" inputmode="decimal" autocomplete="off">
+    <label for="sResAmt">Оплачений резерв на останні години, ₴ (необов'язково)</label><input id="sResAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="6000">
+    <label for="sResH">Скільки годин у резерві</label><input id="sResH" type="text" inputmode="decimal" autocomplete="off" placeholder="5">
     <label for="sExam">Дата іспиту (необов'язково)</label><input id="sExam" type="date">
   </div></div>
   <div class="set"><h3>План оплат (необов'язково)</h3><div class="list">
@@ -160,6 +169,7 @@ textarea:focus{border-color:var(--a)}
     <p class="hint">Дані зберігаються лише в цьому браузері. Раз на тиждень зберігай копію, щоб нічого не загубити і щоб перенести на інший телефон.</p>
     <button class="btn" id="exp">Зберегти копію</button>
     <button class="btn ghost" id="imp">Відновити з копії</button>
+    <button class="btn" id="pdfBtn" style="margin-top:12px">Звіт PDF з усіма оплатами</button>
     <button class="btn ghost" id="tourBtn">Показати підказки</button>
     <button class="btn del" id="reset">Стерти все</button>
     <input type="file" id="file" accept=".json,application/json" hidden>
@@ -195,6 +205,9 @@ textarea:focus{border-color:var(--a)}
     <label for="fSum">Сума, ₴</label>
     <input id="fSum" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
     <div class="chips" id="sumChips" style="margin-top:10px"></div>
+    <label>Квитанція (PDF або фото)</label>
+    <div class="fbox"><span id="rName">Не прикріплено</span><button id="rAdd">Додати</button><button id="rOpen" hidden>Відкрити</button><button class="x" id="rDel" hidden>Прибрати</button></div>
+    <input type="file" id="rFile" accept="application/pdf,image/*" hidden>
   </div>
   <div class="err" id="err"></div>
   <button class="btn" id="save">Зберегти</button>
@@ -229,19 +242,22 @@ function dayDiff(a,b){return Math.round((toD(b)-toD(a))/86400000)}
 function addDays(s,n){var d=toD(s);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function plural(n,a,b,c){n=Math.abs(n)%100;var m=n%10;if(n>10&&n<20)return c;if(m>1&&m<5)return b;if(m===1)return a;return c}
 function fshort(s){var d=toD(s),o={day:'numeric',month:'long'};if(d.getFullYear()!==new Date().getFullYear())o.year='numeric';return d.toLocaleDateString('uk-UA',o)}
-var DEF={rate:1300,goal:40,lessons:[],pays:[],exam:'',planAmt:0,planDays:0,lastBackup:'',firstSeen:''};
+var DEF={rate:1300,goal:40,reserve:null,lessons:[],pays:[],exam:'',planAmt:0,planDays:0,lastBackup:'',firstSeen:''};
 function normalize(o){
   if(!o||typeof o!=='object')return null;
   var r=num(o.rate),g=num(o.goal);
-  var out={rate:r>0?r:DEF.rate,goal:g>0?g:DEF.goal,lessons:[],pays:[],exam:isDate(o.exam)?o.exam:'',planAmt:num(o.planAmt)>0?num(o.planAmt):0,planDays:num(o.planDays)>0?Math.round(num(o.planDays)):0,lastBackup:isDate(o.lastBackup)?o.lastBackup:'',firstSeen:isDate(o.firstSeen)?o.firstSeen:''};
+  var out={rate:r>0?r:DEF.rate,goal:g>0?g:DEF.goal,reserve:(o.reserve&&num(o.reserve.amt)>0&&num(o.reserve.h)>0)?{amt:num(o.reserve.amt),h:num(o.reserve.h),rate:num(o.reserve.rate)>0?num(o.reserve.rate):0,d:isDate(o.reserve.d)?o.reserve.d:''}:null,lessons:[],pays:[],exam:isDate(o.exam)?o.exam:'',planAmt:num(o.planAmt)>0?num(o.planAmt):0,planDays:num(o.planDays)>0?Math.round(num(o.planDays)):0,lastBackup:isDate(o.lastBackup)?o.lastBackup:'',firstSeen:isDate(o.firstSeen)?o.firstSeen:''};
   (Array.isArray(o.lessons)?o.lessons:[]).forEach(function(l){
     var h=num(l&&l.h);if(l&&isDate(l.d)&&h>0){var x={id:String(l.id||uid()).replace(/[^\w-]/g,''),d:l.d,h:h};if(num(l.r)>0)x.r=num(l.r);if(typeof l.n==='string'&&l.n.trim())x.n=l.n.trim().slice(0,300);out.lessons.push(x)}});
   (Array.isArray(o.pays)?o.pays:[]).forEach(function(p){
-    var s=num(p&&p.s);if(p&&isDate(p.d)&&s>0)out.pays.push({id:String(p.id||uid()).replace(/[^\w-]/g,''),d:p.d,s:s})});
+    var s=num(p&&p.s);if(p&&isDate(p.d)&&s>0){var y={id:String(p.id||uid()).replace(/[^\w-]/g,''),d:p.d,s:s};if(p.f&&typeof p.f.data==='string'&&p.f.data.indexOf('data:')===0)y.f={name:String(p.f.name||'квитанція').slice(0,80),data:p.f.data};out.pays.push(y)}});
   return out}
 var S;
 try{S=normalize(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=null}
-if(!S)S=normalize(DEF);
+if(!S){S=normalize(DEF);
+  S.lessons=[{id:'s1',d:'2026-12-06',h:1},{id:'s2',d:'2026-12-12',h:2},{id:'s3',d:'2026-12-13',h:2},{id:'s4',d:'2026-12-19',h:2}];
+  S.reserve={amt:6000,h:5,rate:1200,d:'2026-12-05'};
+  S.pays=[{id:'q1',d:'2026-12-06',s:1300},{id:'q2',d:'2026-12-12',s:2600},{id:'q3',d:'2026-12-13',s:2600},{id:'q4',d:'2026-12-19',s:2600}]}
 if(!S.firstSeen){S.firstSeen=today()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Не вдалося зберегти: браузер блокує сховище')}}
 
@@ -249,8 +265,12 @@ function calc(){
   var hours=0,acc=0,paid=0;
   S.lessons.forEach(function(l){hours+=l.h;acc+=l.h*(l.r||S.rate)});
   S.pays.forEach(function(p){paid+=p.s});
-  var left=Math.max(0,S.goal-hours),total=acc+left*S.rate;
-  return{hours:hours,acc:acc,paid:paid,left:left,total:total,debt:acc-paid,remain:Math.max(0,total-paid),pct:Math.min(100,S.goal?hours/S.goal*100:0)}}
+  var rh=S.reserve?S.reserve.h:0,ra=S.reserve?S.reserve.amt:0;
+  var payHours=Math.max(0,S.goal-rh),left=Math.max(0,S.goal-hours),
+      leftPay=Math.max(0,payHours-hours),
+      total=acc+leftPay*S.rate+ra,
+      remain=Math.max(0,acc+leftPay*S.rate-paid);
+  return{hours:hours,acc:acc,paid:paid,left:left,leftPay:leftPay,total:total,debt:acc-paid,remain:remain,pct:Math.min(100,S.goal?hours/S.goal*100:0),reserve:ra}}
 
 function stats(c){
   var out={week:null,gap:null,fin:null};
@@ -292,6 +312,8 @@ function render(){
   $('#cAcc').textContent=money(c.acc);
   $('#cRemain').textContent=money(c.remain);
   $('#cTotal').textContent=money(c.total);
+  var cr=$('#cRes');cr.hidden=!S.reserve;
+  if(S.reserve){$('#cResL').textContent='Оплачений резерв на останні '+hh(S.reserve.h)+' '+plural(Math.round(S.reserve.h),'годину','години','годин')+(S.reserve.rate?' по '+money(S.reserve.rate):'');$('#cResV').textContent=money(S.reserve.amt)}
   $('#cWeek').textContent=st.week===null?'–':hh(st.week)+' год';
   $('#cGap').textContent=st.gap===null?'–':st.gap+' '+plural(st.gap,'день','дні','днів');
   var fd=$('#fcDate');
@@ -316,9 +338,11 @@ function render(){
   $('#lSum').textContent=S.lessons.length?S.lessons.length+' зан. · '+hh(c.hours)+' год':'';
   $('#pSum').textContent=S.pays.length?money(c.paid):'';
   $('#lList').innerHTML=S.lessons.length?S.lessons.slice().sort(by).map(function(l){return row('lesson',l.id,fdate(l.d),hh(l.h)+' год',money(l.h*(l.r||S.rate)),'',TAGS[ps[l.id]],l.n)}).join(''):'<div class="empty"><b>Занять ще немає</b>Натисни +, щоб додати перше</div>';
-  $('#pList').innerHTML=S.pays.length?S.pays.slice().sort(by).map(function(p){return row('pay',p.id,fdate(p.d),'Оплата','+ '+money(p.s),'ok')}).join(''):'<div class="empty"><b>Оплат ще немає</b>Натисни +, щоб додати оплату</div>';
+  $('#pList').innerHTML=S.pays.length?S.pays.slice().sort(by).map(function(p){return row('pay',p.id,fdate(p.d),'Оплата'+(p.f?' · <span class="att">📎 квитанція</span>':''),'+ '+money(p.s),'ok')}).join(''):'<div class="empty"><b>Оплат ще немає</b>Натисни +, щоб додати оплату</div>';
   if(document.activeElement!==$('#sRate'))$('#sRate').value=String(S.rate).replace('.',',');
   if(document.activeElement!==$('#sGoal'))$('#sGoal').value=String(S.goal).replace('.',',');
+  if(document.activeElement!==$('#sResAmt'))$('#sResAmt').value=S.reserve?String(S.reserve.amt).replace('.',','):'';
+  if(document.activeElement!==$('#sResH'))$('#sResH').value=S.reserve?String(S.reserve.h).replace('.',','):'';
   if(document.activeElement!==$('#sExam'))$('#sExam').value=S.exam||'';
   if(document.activeElement!==$('#sPlanAmt'))$('#sPlanAmt').value=S.planAmt?String(S.planAmt).replace('.',','):'';
   if(document.activeElement!==$('#sPlanDays'))$('#sPlanDays').value=S.planDays?String(S.planDays):''}
@@ -338,6 +362,35 @@ function toast(msg,undo){
   $('#toast').classList.add('on');tT=setTimeout(function(){$('#toast').classList.remove('on');undoFn=null},undo?6000:2500)}
 $('#tUndo').onclick=function(){if(undoFn)undoFn();undoFn=null;$('#toast').classList.remove('on')};
 
+/* receipts */
+var rec=null;
+function recUI(){
+  $('#rName').textContent=rec?rec.name:'Не прикріплено';
+  $('#rAdd').hidden=!!rec;$('#rOpen').hidden=!rec;$('#rDel').hidden=!rec}
+function shrinkImage(file,cb){
+  var fr=new FileReader();
+  fr.onload=function(){var im=new Image();
+    im.onload=function(){var m=1400,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');
+      c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+      var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+      cb(c.toDataURL('image/jpeg',0.7))};
+    im.onerror=function(){cb(null)};im.src=fr.result};
+  fr.onerror=function(){cb(null)};fr.readAsDataURL(file)}
+$('#rAdd').onclick=function(){$('#rFile').click()};
+$('#rDel').onclick=function(){rec=null;recUI()};
+$('#rOpen').onclick=function(){
+  if(!rec)return;
+  fetch(rec.data).then(function(r){return r.blob()}).then(function(b){window.open(URL.createObjectURL(b),'_blank')}).catch(function(){toast('Не вдалося відкрити файл')})};
+$('#rFile').onchange=function(e){
+  var f=e.target.files[0];e.target.value='';if(!f)return;
+  var name=f.name||'квитанція';
+  if(f.type==='application/pdf'){
+    if(f.size>3*1024*1024)return err('PDF завеликий. Максимум 3 МБ');
+    var fr=new FileReader();fr.onload=function(){rec={name:name,data:fr.result};recUI();err('')};fr.readAsDataURL(f)}
+  else if(f.type.indexOf('image/')===0){
+    shrinkImage(f,function(d){if(!d)return err('Не вдалося прочитати фото');rec={name:name.replace(/\.\w+$/,'')+'.jpg',data:d};recUI();err('')})}
+  else err('Підходить тільки PDF або фото')};
+
 /* sheet */
 var type='lesson',editId=null,dur='1';
 function setDur(v){dur=v;
@@ -354,12 +407,12 @@ function openSheet(t,id){
   editId=id||null;$('#err').textContent='';setType(t);
   $('#seg').hidden=!!editId;$('#del').hidden=!editId;
   $('#sTitle').textContent=editId?(t==='lesson'?'Заняття':'Оплата'):'Додати';
-  $('#fDate').value=today();$('#fSum').value='';$('#fCustom').value='';$('#fNote').value='';setDur('1');sumChips();
+  $('#fDate').value=today();$('#fSum').value='';$('#fCustom').value='';$('#fNote').value='';rec=null;recUI();setDur('1');sumChips();
   if(editId){
     var it=(t==='lesson'?S.lessons:S.pays).filter(function(x){return x.id===editId})[0];
     if(!it)return;$('#fDate').value=it.d;
     if(t==='lesson'){$('#fNote').value=it.n||'';var k=String(it.h);if(['1','1.5','2'].indexOf(k)>-1)setDur(k);else{setDur('custom');$('#fCustom').value=k.replace('.',',')}}
-    else $('#fSum').value=String(it.s).replace('.',',')}
+    else{$('#fSum').value=String(it.s).replace('.',',');rec=it.f||null;recUI()}}
   $('#bd').classList.add('on');$('#sheet').classList.add('on');document.body.classList.add('lock')}
 function closeSheet(){$('#bd').classList.remove('on');$('#sheet').classList.remove('on');document.body.classList.remove('lock');if(document.activeElement)document.activeElement.blur()}
 $('#fab').onclick=function(){openSheet(tab==='pays'?'pay':'lesson')};
@@ -381,8 +434,8 @@ function submit(){
   else{
     var s=num($('#fSum').value);
     if(!(s>0&&s<=10000000))return err('Вкажи суму оплати');
-    if(editId){var p=S.pays.filter(function(x){return x.id===editId})[0];if(p){p.d=date;p.s=s}}
-    else S.pays.push({id:uid(),d:date,s:s});
+    if(editId){var p=S.pays.filter(function(x){return x.id===editId})[0];if(p){p.d=date;p.s=s;if(rec)p.f=rec;else delete p.f}}
+    else{var np={id:uid(),d:date,s:s};if(rec)np.f=rec;S.pays.push(np)}
     toast(editId?'Оплату оновлено':'Оплату додано')}
   save();render();closeSheet()}
 $('#save').onclick=submit;
@@ -397,6 +450,12 @@ $('#del').onclick=function(){
 function bindSetting(id,key){
   $(id).onchange=function(){var v=num(this.value);if(v>0&&v<=1000000){S[key]=v;save()}else toast('Вкажи число більше нуля');render()}}
 bindSetting('#sRate','rate');bindSetting('#sGoal','goal');
+function setRes(){var a=num($('#sResAmt').value),hz=num($('#sResH').value);
+  if(a>0&&hz>0&&hz<S.goal){S.reserve={amt:a,h:hz,rate:Math.round(a/hz),d:(S.reserve&&S.reserve.d)||today()}}
+  else if(!($('#sResAmt').value.trim())&&!($('#sResH').value.trim())){S.reserve=null}
+  else toast('Вкажи суму й кількість годин резерву');
+  save();render()}
+$('#sResAmt').onchange=setRes;$('#sResH').onchange=setRes;
 $('#sExam').onchange=function(){S.exam=isDate(this.value)?this.value:'';save();render()};
 function bindPlan(id,key,max){
   $(id).onchange=function(){var v=num(this.value);
@@ -421,6 +480,79 @@ $('#file').onchange=function(e){
   r.readAsText(f);e.target.value=''};
 $('#reset').onclick=function(){if(confirm('Стерти всі заняття та оплати? Це не можна скасувати.')){S=normalize(DEF);save();render();toast('Все стерто')}};
 
+
+/* PDF report */
+function loadScript(src){return new Promise(function(res,rej){
+  if(window.jspdf)return res();
+  var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){rej(new Error('load'))};document.head.appendChild(s)})}
+function loadImg(src){return new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i)};i.onerror=function(){rej(new Error('img'))};i.src=src})}
+function wrap(ctx,text,maxW){var w=String(text).split(' '),lines=[],cur='';
+  w.forEach(function(x){var t=cur?cur+' '+x:x;if(ctx.measureText(t).width>maxW&&cur){lines.push(cur);cur=x}else cur=t});
+  if(cur)lines.push(cur);return lines}
+function pageCanvas(){var c=document.createElement('canvas');c.width=1240;c.height=1754;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);return c}
+function buildSummary(){
+  var c=calc(),pages=[],cv=pageCanvas(),x=cv.getContext('2d'),y=110,L=90,R=1150,F='-apple-system,Helvetica,Arial,sans-serif';
+  function nl(){var n=pageCanvas();pages.push(cv);cv=n;x=cv.getContext('2d');y=110}
+  function line(txt,size,bold,color,right){
+    if(y>1640)nl();
+    x.font=(bold?'700 ':'400 ')+size+'px '+F;x.fillStyle=color||'#111';x.textAlign='left';x.fillText(txt,L,y);
+    if(right){x.textAlign='right';x.fillText(right,R,y)}
+    y+=size+16}
+  function rule(){x.fillStyle='#ddd';x.fillRect(L,y-6,R-L,2);y+=18}
+  line('Звіт про оплати водіння',52,true);
+  line('Автошкола Карат · складено '+fdate(today()),26,false,'#666');y+=14;
+  line('Заняття',30,true);rule();
+  var ls=S.lessons.slice().sort(function(a,b){return a.d<b.d?-1:1});
+  ls.forEach(function(l){line(fdate(l.d)+'  ·  '+hh(l.h)+' год'+(l.n?'  ·  '+l.n.slice(0,40):''),26,false,'#111',money(l.h*(l.r||S.rate)))});
+  if(!ls.length)line('Занять ще немає',26,false,'#888');
+  y+=10;line('Оплати',30,true);rule();
+  var ps=S.pays.slice().sort(function(a,b){return a.d<b.d?-1:1});
+  ps.forEach(function(p,i){line((i+1)+'.  '+fdate(p.d)+(p.f?'   (квитанція додається)':''),26,false,'#111',money(p.s))});
+  if(!ps.length)line('Оплат ще немає',26,false,'#888');
+  y+=10;rule();
+  line('Проїхано',28,false,'#111',hh(c.hours)+' з '+hh(S.goal)+' год');
+  line('Нараховано за проїзд',28,false,'#111',money(c.acc));
+  if(S.reserve)line('Оплачений резерв на останні '+hh(S.reserve.h)+' год',28,false,'#111',money(S.reserve.amt));
+  line('Сплачено за проїзд',28,true,'#111',money(c.paid));
+  var d=Math.round(c.debt);
+  line(d>0?'Борг':d<0?'Передоплата':'Залишок',32,true,d>0?'#c0392b':'#1e8449',money(Math.abs(d)));
+  pages.push(cv);return pages}
+function receiptPage(title,img){
+  var cv=pageCanvas(),x=cv.getContext('2d');
+  x.fillStyle='#111';x.font='700 30px -apple-system,Helvetica,Arial,sans-serif';x.fillText(title,90,100);
+  var maxW=1060,maxH=1500,k=Math.min(maxW/img.width,maxH/img.height,1.6),w=img.width*k,hh2=img.height*k;
+  x.drawImage(img,90+(maxW-w)/2,150,w,hh2);return cv}
+async function pdfToImages(dataUrl){
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  var bin=atob(dataUrl.split(',')[1]),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  var doc=await window.pdfjsLib.getDocument({data:u}).promise,out=[],n=Math.min(doc.numPages,4);
+  for(var pg=1;pg<=n;pg++){var page=await doc.getPage(pg),vp=page.getViewport({scale:1.6}),c=document.createElement('canvas');
+    c.width=vp.width;c.height=vp.height;await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;out.push(c)}
+  return out}
+async function makeReport(){
+  var btn=$('#pdfBtn');btn.disabled=true;btn.textContent='Готую звіт…';
+  try{
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    var pages=buildSummary(),ps=S.pays.slice().sort(function(a,b){return a.d<b.d?-1:1}),fails=0;
+    for(var i=0;i<ps.length;i++){var p=ps[i];if(!p.f)continue;
+      var t='Квитанція · '+fdate(p.d)+' · '+money(p.s);
+      try{
+        if(p.f.data.indexOf('data:application/pdf')===0){
+          try{var imgs=await pdfToImages(p.f.data);imgs.forEach(function(c){pages.push(receiptPage(t,c))})}
+          catch(e){fails++;var n=pageCanvas(),nx=n.getContext('2d');nx.fillStyle='#111';nx.font='700 30px Helvetica,Arial,sans-serif';nx.fillText(t,90,100);nx.font='26px Helvetica,Arial,sans-serif';nx.fillStyle='#666';nx.fillText('Не вдалося вставити PDF-квитанцію ('+p.f.name+')',90,170);pages.push(n)}}
+        else{var im=await loadImg(p.f.data);pages.push(receiptPage(t,im))}
+      }catch(e){fails++}}
+    var J=window.jspdf.jsPDF,doc=new J({unit:'mm',format:'a4',compress:true});
+    pages.forEach(function(c,i){if(i)doc.addPage();doc.addImage(c.toDataURL('image/jpeg',0.82),'JPEG',0,0,210,297)});
+    var name='zvit-vodinnia-'+today()+'.pdf',blob=doc.output('blob'),file=new File([blob],name,{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Звіт про оплати'})}catch(e){if(e&&e.name!=='AbortError'){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}}}
+    else{var a2=document.createElement('a');a2.href=URL.createObjectURL(blob);a2.download=name;document.body.appendChild(a2);a2.click();a2.remove();setTimeout(function(){URL.revokeObjectURL(a2.href)},3000)}
+    toast(fails?'Звіт готовий, але '+fails+' квитанц. не вдалося вставити':'Звіт готовий')
+  }catch(e){toast('Не вдалося створити звіт. Перевір інтернет і спробуй ще раз')}
+  btn.disabled=false;btn.textContent='Звіт PDF з усіма оплатами'}
+$('#pdfBtn').onclick=makeReport;
+
 /* tour */
 var TKEY='driving-tour-v1',ti=0;
 var TSTEPS=[
@@ -430,6 +562,8 @@ var TSTEPS=[
  {tab:'lessons',sel:'#fab',t:'Нотатки до занять',x:'Додаючи заняття, можеш записати, що відпрацьовував. Нотатка буде видна в списку.'},
  {tab:'data',sel:'#sExam',t:'Дата іспиту',x:'Вкажи її, і на головній з\'явиться відлік днів до іспиту.'},
  {tab:'data',sel:'#sPlanAmt',t:'План оплат',x:'Вкажи суму і як часто платиш, а сайт порахує, коли виплатиш усе.'},
+ {tab:'pays',sel:'#fab',t:'Квитанції',x:'Додаючи оплату, прикріпи PDF або фото квитанції. Скріпка біля оплати означає, що квитанція є.'},
+ {tab:'data',sel:'#pdfBtn',t:'Звіт PDF',x:'Збирає в один файл усі заняття, оплати й квитанції. Можна одразу надіслати в месенджері.'},
  {tab:'data',sel:'#exp',t:'Резервна копія',x:'Зберігай копію раз на тиждень. Якщо забудеш, на головній з\'явиться нагадування.'}];
 function tourSeen(){try{return localStorage.getItem(TKEY)}catch(e){return '1'}}
 function tourPlace(el){
